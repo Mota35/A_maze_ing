@@ -1,10 +1,21 @@
-
 from mazegen import MazeGenerator
-from app.display import display_compacto
+from app.display import display_blocos
 from app.config import lendo_o_config
 from app.validator import Validator
 import sys
 from app.solver import bfs, reconstruct_path
+
+
+def para_coordenadas(valor) -> tuple[int, int]:
+    """Converte ENTRY/EXIT para (x, y) com inteiros.
+
+    Aceita uma string "x,y" ou um tuplo/lista com números ou texto.
+    """
+    if isinstance(valor, str):
+        partes = valor.replace("(", "").replace(")", "").split(",")
+    else:
+        partes = list(valor)
+    return int(partes[0]), int(partes[1])
 
 
 def main() -> None:
@@ -34,14 +45,22 @@ def main() -> None:
         print(e)
         sys.exit(1)
 
-    display_compacto(maze.maze)
+    # (x, y) = (coluna, linha), como inteiros, só para o desenho
+    entry = para_coordenadas(config.ENTRY)
+    exit_ = para_coordenadas(config.EXIT)
 
+    # display_blocos espera (linha, coluna), por isso inverte-se a ordem
+    display_blocos(
+        maze.maze,
+        (entry[1], entry[0]),
+        (exit_[1], exit_[0]),
+    )
+
+    # O solver continua a receber os valores originais do config
     pai, dist = bfs(maze.maze, config.ENTRY)
-
-    print(config.ENTRY + config.EXIT)
     caminho = reconstruct_path(pai, dist, config.ENTRY, config.EXIT)
-    print(caminho)
-            
+    print(f"Caminho: {caminho}")
+
 
 if __name__ == "__main__":
     main()

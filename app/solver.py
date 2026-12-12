@@ -77,9 +77,12 @@ def reconstruct_path(
 
     caminho: list[tuple[int, int]] = []
 
-    atual = (Ei, Ej)
+    atual: tuple[int, int] | None = (Ei, Ej)
 
     while atual != (Oi, Oj):
+        if atual is None:
+            return None
+
         caminho.append(atual)
 
         i, j = atual
