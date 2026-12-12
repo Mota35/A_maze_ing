@@ -1,5 +1,7 @@
 from .exceptions import NonAdjacentCellsError, InvalidPositionError, MazeError
+from .exceptions import InavalidCreation42
 from collections import deque
+from .pattern42 import Pattern42
 import random
 
 """
@@ -65,14 +67,16 @@ class MazeGenerator:
         if (min(linha1, linha2, coluna1, coluna2) < 0):
             raise MazeError("Nenhuma posição deve ser negativa")
 
-        if ((abs(linha1 - linha2) > 1 or abs(coluna1 - coluna2) > 1) or
+        if (
+            (abs(linha1 - linha2) > 1 or abs(coluna1 - coluna2) > 1) or
             (linha1 != linha2 and (coluna1 != coluna2)) or
-            (linha1 == linha2 and coluna1 == coluna2)):
+            (linha1 == linha2 and coluna1 == coluna2)
+        ):
             raise NonAdjacentCellsError(cell1, cell2)
 
         if (
-            linha1 >= len(self.maze[0]) or linha2 >= len(self.maze[0]) or
-            coluna1 >= len(self.maze) or coluna2 >= len(self.maze)
+            linha1 >= len(self.maze) or linha2 >= len(self.maze) or
+            coluna1 >= len(self.maze[0]) or coluna2 >= len(self.maze[0])
         ):
             raise InvalidPositionError(
                 cell1,
@@ -99,11 +103,21 @@ class MazeGenerator:
         self.maze[linha1][coluna1] &= ~n1
         self.maze[linha2][coluna2] &= ~n2
 
-    def generate(self, seed: int | None = None) -> None:
+    def generate(self, seed: int | None = None, perfect: bool = False) -> None:
         """
             Executar o algoritimo de geracao do lab
         """
         rng = random.Random(seed)
+        if self.linhas >= 7 and self.colunas >= 9:
+            patter42 = Pattern42(
+                self.linhas, self.colunas, self.visited
+            )
+            self.visited = patter42.gerar_42()
+        else:
+            try:
+                raise InavalidCreation42(self.linhas, self.colunas)
+            except InavalidCreation42 as e:
+                print(e)
 
         stack: deque[tuple[int, int]] = deque()
         stack.append((0, 0))
@@ -116,7 +130,7 @@ class MazeGenerator:
                 (ni, nj) for ni, nj in self.get_neighbors(i, j)
                 if not self.visited[ni][nj]
             ]
-            
+
             if vizinhos:
                 cell = rng.choice(vizinhos)
 
@@ -127,7 +141,18 @@ class MazeGenerator:
             else:
                 stack.pop()
 
-        
+        if perfect is False:
+            for i in range(len(self.maze)):
+                for j in range(len(self.maze[0])):
+                    new_vizinhos: list[tuple[int, int]] = [
+                        (ni, nj) for ni, nj in self.get_neighbors(i, j)
+                        if self.maze[i][j] != 15 and
+                        self.maze[ni][nj] in [7, 11, 13, 14]
+                    ]
+                    if new_vizinhos:
+                        cell = rng.choice(new_vizinhos)
+
+                        self.remove_wall((i, j), cell)
 
     def get_maze(self) -> list[list[int]]:
         return (self.maze)
