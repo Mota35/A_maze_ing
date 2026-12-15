@@ -1,12 +1,10 @@
+from app.menu import menu
 from mazegen import MazeGenerator
 from app.display import display_blocos, obter_tema
 from app.config import lendo_o_config
 from app.validator import Validator
 import sys
 from app.solver import bfs, reconstruct_path
-
-# Temas: classico, escuro, azul, verde, colorido
-TEMA = "classico"
 
 
 def para_coordenadas(valor) -> tuple[int, int]:
@@ -52,13 +50,7 @@ def main() -> None:
     entry = para_coordenadas(config.ENTRY)
     exit_ = para_coordenadas(config.EXIT)
 
-    # display_blocos espera (linha, coluna), por isso inverte-se a ordem
-    display_blocos(
-        maze.maze,
-        (entry[1], entry[0]),
-        (exit_[1], exit_[0]),
-        obter_tema(TEMA),
-    )
+    menu(maze, entry, exit_, config)
 
     # O solver continua a receber os valores originais do config
     pai, dist = bfs(maze.maze, config.ENTRY)
